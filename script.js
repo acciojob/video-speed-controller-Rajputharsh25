@@ -1,82 +1,55 @@
-// Select elements
 const player = document.querySelector('.player');
 const video = player.querySelector('.viewer');
 const progress = player.querySelector('.progress');
-const progressFilled = player.querySelector('.progress__filled');
+const progressBar = player.querySelector('.progress__filled');
 const toggle = player.querySelector('.toggle');
-const volume = player.querySelector('.volume');
-const playbackSpeed = player.querySelector('.playbackSpeed');
 const skipButtons = player.querySelectorAll('[data-skip]');
+const ranges = player.querySelectorAll('.player__slider');
 
-
-// Toggle Play / Pause
+// 1. Play/Pause Functionality
 function togglePlay() {
-    if (video.paused) {
-        video.play();
-    } else {
-        video.pause();
-    }
+  const method = video.paused ? 'play' : 'pause';
+  video[method]();
 }
 
-
-// Update Play/Pause button icon
 function updateButton() {
-    toggle.textContent = video.paused ? '►' : '❚ ❚';
+  const icon = this.paused ? '►' : '❚ ❚';
+  toggle.textContent = icon;
 }
 
-
-// Update progress bar
-function updateProgress() {
-    const percent = (video.currentTime / video.duration) * 100;
-    progressFilled.style.flexBasis = percent + '%';
-}
-
-
-// Skip forward or backward
+// 2. Skipping Logic
 function skip() {
-    video.currentTime += parseFloat(this.dataset.skip);
+  video.currentTime += parseFloat(this.dataset.skip);
 }
 
-
-// Set volume
-function handleVolume() {
-    video.volume = this.value;
+// 3. Range Updates (Volume & Speed)
+function handleRangeUpdate() {
+  video[this.name] = this.value;
 }
 
-
-// Set playback speed
-function handlePlaybackSpeed() {
-    video.playbackRate = this.value;
+// 4. Progress Bar Sync
+function handleProgress() {
+  const percent = (video.currentTime / video.duration) * 100;
+  progressBar.style.flexBasis = `${percent}%`;
 }
 
-
-// Click on progress bar to seek video
+// 5. Click-to-Seek on Progress Bar
 function scrub(e) {
-    const scrubTime = (e.offsetX / progress.offsetWidth) * video.duration;
-    video.currentTime = scrubTime;
+  const scrubTime = (e.offsetX / progress.offsetWidth) * video.duration;
+  video.currentTime = scrubTime;
 }
 
-
-// Event listeners
-
-// Play/Pause click
-toggle.addEventListener('click', togglePlay);
-
-// Update button icon
+// Event Listeners
+video.addEventListener('click', togglePlay);
 video.addEventListener('play', updateButton);
 video.addEventListener('pause', updateButton);
+video.addEventListener('timeupdate', handleProgress);
 
-// Update progress bar while playing
-video.addEventListener('timeupdate', updateProgress);
+toggle.addEventListener('click', togglePlay);
 
-// Skip buttons («10s and 25s»)
 skipButtons.forEach(button => button.addEventListener('click', skip));
 
-// Volume control
-volume.addEventListener('input', handleVolume);
+ranges.forEach(range => range.addEventListener('change', handleRangeUpdate));
+ranges.forEach(range => range.addEventListener('mousemove', handleRangeUpdate));
 
-// Playback speed control
-playbackSpeed.addEventListener('input', handlePlaybackSpeed);
-
-// Click progress bar
 progress.addEventListener('click', scrub);
